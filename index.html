@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JAPISA - Pro Audio System</title>
+    <title>JAPISA - Complete Audio System</title>
     <style>
         :root {
             --primary-green: #28a745;
@@ -21,6 +21,16 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             text-align: center;
         }
+        .info-panel {
+            background-color: #e9ecef;
+            border-left: 4px solid #007bff;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            text-align: left;
+            border-radius: 0 8px 8px 0;
+        }
+        .info-panel p { margin: 5px 0; font-size: 16px; }
+        .info-panel strong { color: #333; }
         .timer-display { font-size: 2.5rem; font-weight: bold; color: #333; margin: 10px 0; font-family: monospace; }
         .btn-group { display: flex; justify-content: center; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
         button {
@@ -34,8 +44,9 @@
         }
         button:active { transform: scale(0.98); }
         #start-btn { background-color: var(--primary-green); color: white; }
-        #stop-btn { background-color: var(--danger-red); color: white; }
-        #mute-btn { background-color: #ffc107; color: #333; }
+        #stop-btn { background-color: #ff9800; color: white; }
+        #end-btn { background-color: var(--danger-red); color: white; }
+        #mute-btn { background-color: #6c757d; color: white; }
         button:disabled { background-color: #cccccc; cursor: not-allowed; }
         .setup-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         input, select {
@@ -59,7 +70,8 @@
     <h2>JAPISA Pro State-Wise Audio System</h2>
     
     <div id="setup-card" class="setup-card">
-        <input type="text" id="username" placeholder="Enter your Name / ID">
+        <input type="text" id="host-name" placeholder="Enter Host Name">
+        <input type="text" id="guest-name" placeholder="Enter Guest Name">
         <input type="text" id="topic" placeholder="Enter Meeting Topic">
         <label for="language">Select State / Language:</label>
         <select id="language">
@@ -76,30 +88,6 @@
                 <option value="Punjabi">Punjabi (पंजाब)</option>
                 <option value="Odia">Odia (ओडिशा)</option>
             </optgroup>
-            <optgroup label="All States & UTs">
-                <option value="English">English (Global/All)</option>
-                <option value="Andhra Pradesh">Andhra Pradesh</option>
-                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
-                <option value="Bihar">Bihar</option>
-                <option value="Chhattisgarh">Chhattisgarh</option>
-                <option value="Goa">Goa</option>
-                <option value="Haryana">Haryana</option>
-                <option value="Himachal Pradesh">Himachal Pradesh</option>
-                <option value="Jharkhand">Jharkhand</option>
-                <option value="Madhya Pradesh">Madhya Pradesh</option>
-                <option value="Manipur">Manipur</option>
-                <option value="Meghalaya">Meghalaya</option>
-                <option value="Mizoram">Mizoram</option>
-                <option value="Nagaland">Nagaland</option>
-                <option value="Rajasthan">Rajasthan</option>
-                <option value="Sikkim">Sikkim</option>
-                <option value="Tripura">Tripura</option>
-                <option value="Uttarakhand">Uttarakhand</option>
-                <option value="Uttar Pradesh">Uttar Pradesh</option>
-                <option value="West Bengal">West Bengal</option>
-                <option value="Jammu and Kashmir">Jammu and Kashmir</option>
-                <option value="Delhi">Delhi</option>
-            </optgroup>
         </select>
         <button id="start-call-btn" style="width:100%; background:#007bff; color:white; margin-top:10px;">Generate Meeting Link</button>
     </div>
@@ -112,14 +100,21 @@
 
     <div id="calling-area" class="control-panel" style="display:none;">
         <div id="connection-status" class="status-badge status-init">Initializing...</div>
-        <div>Call Topic: <span id="display-topic" style="font-weight:bold;"></span></div>
+        
+        <div class="info-panel">
+            <p><strong>Host:</strong> <span id="display-host"></span></p>
+            <p><strong>Guest:</strong> <span id="display-guest"></span></p>
+            <p><strong>Language:</strong> <span id="display-lang"></span></p>
+            <p><strong>Topic:</strong> <span id="display-topic"></span></p>
+        </div>
         
         <div class="timer-display" id="timer">00:00</div>
         
         <div class="btn-group">
             <button id="start-btn" onclick="startRecording()">🟢 START RECORDING</button>
-            <button id="stop-btn" onclick="stopRecording()" disabled>🔴 END CALL</button>
+            <button id="stop-btn" onclick="stopRecording()" disabled>⏸️ STOP RECORDING</button>
             <button id="mute-btn" onclick="toggleMute()" disabled>🎙️ MUTE</button>
+            <button id="end-btn" onclick="endCallAndReset()" disabled>🔴 END CALL</button>
         </div>
 
         <audio id="local-audio" autoplay muted></audio>
@@ -139,8 +134,12 @@
         let isMuted = false;
         let isInitiator = false;
         let remotePeerId = null;
-        let topicName = "General Meeting";
-        let languageName = "Hindi";
+        
+        let hostName = "";
+        let guestName = "";
+        let topicName = "";
+        let languageName = "";
+
         let reconnectionAttempts = 0;
         const MAX_RECONNECT_ATTEMPTS = 5;
 
@@ -163,38 +162,39 @@
         }
 
         document.getElementById('start-call-btn').onclick = async () => {
-            const username = document.getElementById('username').value.trim();
-            const topic = document.getElementById('topic').value.trim();
-            const language = document.getElementById('language').value;
+            hostName = document.getElementById('host-name').value.trim();
+            guestName = document.getElementById('guest-name').value.trim();
+            topicName = document.getElementById('topic').value.trim();
+            languageName = document.getElementById('language').value;
             
-            if (!username || !topic) {
-                alert('Please enter both your name and the meeting topic.');
+            if (!hostName || !guestName || !topicName) {
+                alert('Please fill in Host Name, Guest Name, and Topic.');
                 return;
             }
 
             isInitiator = true;
-            topicName = topic;
-            languageName = language;
 
             await initMedia();
             if (!localStream) return;
 
-            peer = new Peer(username);
+            peer = new Peer(hostName);
 
-            setupPeerListeners(username);
+            setupPeerListeners(hostName);
         };
 
         function setupPeerListeners(myId) {
             peer.on('open', id => {
                 linkHref = window.location.origin + window.location.pathname + 
                            "?caller=" + encodeURIComponent(id) + 
+                           "&host=" + encodeURIComponent(hostName) +
+                           "&guest=" + encodeURIComponent(guestName) +
                            "&topic=" + encodeURIComponent(topicName) + 
                            "&lang=" + encodeURIComponent(languageName);
                 
+                updateDisplayInfo();
                 document.getElementById('share-link').value = linkHref;
                 document.getElementById('setup-card').style.display = 'none';
                 document.getElementById('link-card').style.display = 'block';
-                document.getElementById('display-topic').innerText = topicName;
                 document.getElementById('calling-area').style.display = 'block';
                 updatesStatus("Waiting for guest...", "status-init");
             });
@@ -208,10 +208,14 @@
 
             peer.on('error', err => {
                 console.error("Peer error:", err);
-                if (err.type === 'peer-unavailable' || err.type === 'connection-closed') {
-                    attemptReconnection();
-                }
             });
+        }
+
+        function updateDisplayInfo() {
+            document.getElementById('display-host').innerText = hostName;
+            document.getElementById('display-guest').innerText = guestName;
+            document.getElementById('display-lang').innerText = languageName;
+            document.getElementById('display-topic').innerText = topicName;
         }
 
         function setupCallEvents(call) {
@@ -223,12 +227,11 @@
             });
             
             call.on('close', () => {
-                updatesStatus("Call Ended. Attempting reconnect...", "status-reconnecting");
-                attemptReconnection();
+                updatesStatus("Call Ended.", "status-init");
             });
 
             updatesStatus("Connected", "status-connected");
-            document.getElementById('stop-btn').disabled = false;
+            document.getElementById('end-btn').disabled = false;
             document.getElementById('mute-btn').disabled = false;
         }
 
@@ -236,25 +239,6 @@
             const badge = document.getElementById('connection-status');
             badge.innerText = text;
             badge.className = "status-badge " + className;
-        }
-
-        function attemptReconnection() {
-            if (reconnectionAttempts >= MAX_RECONNECT_ATTEMPTS) {
-                updatesStatus("Connection Lost. Please refresh.", "status-init");
-                return;
-            }
-            reconnectionAttempts++;
-            updatesStatus(`Reconnecting (${reconnectionAttempts}/${MAX_RECONNECT_ATTEMPTS})...`, "status-reconnecting");
-            
-            setTimeout(async () => {
-                if (isInitiator && remotePeerId) {
-                    const call = peer.call(remotePeerId, localStream);
-                    setupCallEvents(call);
-                } else if (!isInitiator && remotePeerId) {
-                    const call = peer.call(remotePeerId, localStream);
-                    setupCallEvents(call);
-                }
-            }, 3000);
         }
 
         window.onload = async () => {
@@ -266,9 +250,12 @@
                 if (!localStream) return;
                 
                 remotePeerId = urlParams.get('caller');
+                hostName = urlParams.get('host') || "Host";
+                guestName = urlParams.get('guest') || "Guest";
                 topicName = urlParams.get('topic') || "General Meeting";
+                languageName = urlParams.get('lang') || "Hindi";
                 
-                document.getElementById('display-topic').innerText = topicName;
+                updateDisplayInfo();
                 document.getElementById('calling-area').style.display = 'block';
                 updatesStatus("Connecting...", "status-init");
                 
@@ -278,20 +265,14 @@
                     const call = peer.call(remotePeerId, localStream);
                     setupCallEvents(call);
                 });
-
-                peer.on('error', err => {
-                    console.error("Client Peer error:", err);
-                    attemptReconnection();
-                });
             }
         };
 
         function copyLink() {
             const copyText = document.getElementById("share-link");
             copyText.select();
-            copyText.setSelectionRange(0, 99999);
             navigator.clipboard.writeText(copyText.value).then(() => {
-                alert("Link copied! Send it to your guest.");
+                alert("Link copied!");
             });
         }
 
@@ -301,8 +282,7 @@
             localStream.getAudioTracks().forEach(track => track.enabled = !isMuted);
             const muteBtn = document.getElementById('mute-btn');
             muteBtn.innerText = isMuted ? "🎙️ UNMUTE" : "🎙️ MUTE";
-            muteBtn.style.backgroundColor = isMuted ? "#dc3545" : "#ffc107";
-            muteBtn.style.color = isMuted ? "white" : "#333";
+            muteBtn.style.backgroundColor = isMuted ? "#dc3545" : "#6c757d";
         }
 
         function startRecording() {
@@ -310,7 +290,7 @@
             try {
                 mediaRecorder = new MediaRecorder(localStream);
             } catch (e) {
-                alert('MediaRecorder not supported on this browser.');
+                alert('MediaRecorder not supported.');
                 return;
             }
             
@@ -319,17 +299,19 @@
             };
             
             mediaRecorder.onstop = () => {
+                if (audioChunks.length === 0) return;
                 const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
                 const audioUrl = URL.createObjectURL(audioBlob);
                 const a = document.createElement('a');
                 a.href = audioUrl;
-                a.download = `JAPISA_Recording_${new Date().toISOString().slice(0,10)}.wav`;
+                a.download = `JAPISA_${languageName}_${topicName}_${new Date().toISOString().slice(0,10)}.wav`;
                 a.click();
             };
             
             mediaRecorder.start();
             seconds = 0;
             document.getElementById('timer').innerText = "00:00";
+            clearInterval(timerInterval);
             timerInterval = setInterval(updateTimer, 1000);
 
             document.getElementById('start-btn').disabled = true;
@@ -350,6 +332,26 @@
             }
             clearInterval(timerInterval);
             document.getElementById('start-btn').disabled = false;
+            document.getElementById('stop-btn').disabled = true;
+        }
+
+        function endCallAndReset() {
+            stopRecording();
+            
+            if (currentCall) {
+                currentCall.close();
+            }
+            if (peer) {
+                peer.destroy();
+            }
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+
+            document.getElementById('calling-area').style.display = 'none';
+            document.getElementById('link-card').style.display = 'none';
+            document.getElementById('setup-card').style.display = 'block';
+            document.getElementById('timer').innerText = "00:00";
         }
     </script>
 </body>
