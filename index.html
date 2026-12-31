@@ -12,6 +12,23 @@
             --bg-light: #f4f7f6;
         }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-light); padding: 20px; max-width: 900px; margin: auto; }
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .brand-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-green);
+        }
         .control-panel {
             background-color: #ffffff;
             border: 2px solid var(--primary-green);
@@ -66,7 +83,10 @@
 </head>
 <body>
 
-    <h2>JAPISA Pro State-Wise Audio System</h2>
+    <header class="brand-header">
+        <img src="https://github.com/SUBANSEAL/JAPISA/blob/main/logo.jpeg?raw=true" alt="JAPISA Logo" class="brand-logo">
+        <h2>JAPISA Pro State-Wise Audio System</h2>
+    </header>
     
     <div id="setup-card" class="setup-card">
         <input type="text" id="host-name" placeholder="Enter Host Name">
