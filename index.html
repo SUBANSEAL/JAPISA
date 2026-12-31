@@ -69,7 +69,6 @@
         const urlParams = new URLSearchParams(window.location.search);
         let linkHref = "";
 
-        // Load saved data on startup
         window.addEventListener('DOMContentLoaded', () => {
             if(localStorage.getItem('username')) document.getElementById('username').value = localStorage.getItem('username');
             if(localStorage.getItem('topic')) document.getElementById('topic').value = localStorage.getItem('topic');
@@ -91,7 +90,6 @@
             const language = document.getElementById('language').value;
             if(!username || !topic) { alert('Please enter both name and topic'); return; }
 
-            // Save data to localStorage
             localStorage.setItem('username', username);
             localStorage.setItem('topic', topic);
             localStorage.setItem('language', language);
@@ -102,8 +100,7 @@
             peer = new Peer(username);
 
             peer.on('open', id => {
-                // Using standard HTTPS URL format so messaging apps recognize it as a link
-                linkHref = "https://japisa.app/call?caller=" + encodeURIComponent(id) + "&topic=" + encodeURIComponent(topic) + "&lang=" + encodeURIComponent(language);
+                linkHref = window.location.origin + window.location.pathname + "?caller=" + encodeURIComponent(id) + "&topic=" + encodeURIComponent(topic) + "&lang=" + encodeURIComponent(language);
                 const linkElement = document.getElementById('generated-link');
                 linkElement.href = linkHref;
                 linkElement.innerText = linkHref;
