@@ -1,101 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Japisa - Verified HTTPS Call</title>
-    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <title>JAPISA</title>
     <style>
-        body { font-family: sans-serif; text-align: center; padding: 20px; max-width: 600px; margin: auto; }
-        .control-group { margin-bottom: 15px; text-align: left; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input[type="text"], select { width: 100%; padding: 10px; box-sizing: border-box; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
-        button { padding: 12px 20px; background-color: #007bff; color: white; border: none; cursor: pointer; margin-top: 15px; font-size: 16px; border-radius: 5px; width: 100%; }
-        button:hover { background-color: #0056b3; }
-        #link-section { margin-top: 25px; padding: 20px; background: #f9f9f9; display: none; border: 1px solid #e0e0e0; border-radius: 5px; }
-        .link-wrapper { margin-top: 10px; word-break: break-all; padding: 15px; background: white; border: 1px solid #007bff; border-radius: 4px; }
-        #generated-link { color: #007bff; text-decoration: underline; font-size: 16px; font-weight: bold; display: inline-block; }
-        .calling-area { margin-top: 30px; border-top: 2px solid #ccc; padding-top: 20px; display: none; }
-        audio { display: block; margin: 15px auto; }
-        .status-box { font-size: 18px; font-weight: bold; margin-top: 10px; color: #333; }
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: auto; }
+        .control-box {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        #start-btn { background-color: #28a745; color: white; border: none; }
+        #stop-btn { background-color: #dc3545; color: white; border: none; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        video { width: 100%; max-width: 400px; display: block; margin-top: 10px; }
     </style>
 </head>
 <body>
 
-    <h1>Japisa Platform</h1>
-
+    <h2>Audio Calling System</h2>
+    
     <div id="setup-area">
-        <div class="control-group">
-            <label for="username">Your Name / Unique ID:</label>
-            <input type="text" id="username" placeholder="Enter unique ID">
-        </div>
-
-        <div class="control-group">
-            <label for="topic">Meeting Topic:</label>
-            <input type="text" id="topic" placeholder="Enter topic">
-        </div>
-
-        <div class="control-group">
-            <label for="language">Language:</label>
-            <select id="language">
-                <option value="Assamese">Assamese</option>
-                <option value="English">English</option>
-                <option value="Bengali">Bengali</option>
-            </select>
-        </div>
-
-        <button onclick="setupMeeting()">Generate Meeting Link</button>
+        <input type="text" id="username" placeholder="Enter your name">
+        <input type="text" id="topic" placeholder="Enter topic">
+        <select id="language">
+            <option value="Hindi">Hindi</option>
+            <option value="English">English</option>
+        </select>
+        <button onclick="startCall()">Generate Meeting Link</button>
     </div>
 
-    <div id="link-section">
-        <p>Click or share the link below to connect:</p>
-        <div class="link-wrapper">
-            <a id="generated-link" href="#" target="_blank"></a>
-        </div>
-        <br>
-        <button onclick="copyLink()" style="background-color: #28a745; width: auto;">Copy Link</button>
+    <div id="link-section" style="display:none;">
+        <p>Share this link:</p>
+        <a id="generated-link" target="_blank"></a>
+        <button onclick="copyLink()">Copy Link</button>
     </div>
 
-    <div class="calling-area" id="calling-area">
-        <h2>Audio Calling System</h2>
+    <div id="calling-area" style="display:none;">
+        <h3 id="call-status">Initializing...</h3>
+        
+        <div class="control-box">
+            ऑडियो रिकॉर्डिंग: <span id="timer">00:00</span> <br><br>
+            <button id="start-btn" onclick="startRecording()">START RECORDING</button>
+            <button id="stop-btn" onclick="stopRecording()" disabled>END CALL</button>
+        </div>
+
+        <h4>Local Audio</h4>
         <audio id="local-audio" autoplay muted></audio>
+        <h4>Remote Audio</h4>
         <audio id="remote-audio" autoplay></audio>
-        <div class="status-box">Status: <span id="call-status">Connecting...</span></div>
     </div>
 
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <script>
-        let peer;
         let localStream;
-        const urlParams = new URLSearchParams(window.location.search);
+        let peer;
+        let currentCall;
         let linkHref = "";
-
-        window.addEventListener('DOMContentLoaded', () => {
-            if(localStorage.getItem('username')) document.getElementById('username').value = localStorage.getItem('username');
-            if(localStorage.getItem('topic')) document.getElementById('topic').value = localStorage.getItem('topic');
-            if(localStorage.getItem('language')) document.getElementById('language').value = localStorage.getItem('language');
-        });
+        
+        let mediaRecorder;
+        let audioChunks = [];
+        let timerInterval;
+        let seconds = 0;
 
         async function initMedia() {
             try {
-                localStream = await navigator.mediaDevices.getUserMedia({ video: false, audio: true });
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
                 document.getElementById('local-audio').srcObject = localStream;
             } catch (err) {
-                alert("Microphone access denied or unavailable.");
+                alert("Could not access microphone.");
             }
         }
 
-        async function setupMeeting() {
-            const username = document.getElementById('username').value.trim();
-            const topic = document.getElementById('topic').value.trim();
+        async function startCall() {
+            const username = document.getElementById('username').value;
+            const topic = document.getElementById('topic').value;
             const language = document.getElementById('language').value;
-            if(!username || !topic) { alert('Please enter both name and topic'); return; }
+            
+            if (!username || !topic) {
+                alert('Please enter both name and topic');
+                return;
+            }
 
             localStorage.setItem('username', username);
             localStorage.setItem('topic', topic);
             localStorage.setItem('language', language);
 
             await initMedia();
-            if(!localStream) return;
+            if (!localStream) return;
 
             peer = new Peer(username);
 
@@ -112,44 +114,40 @@
             });
 
             peer.on('call', call => {
+                currentCall = call;
                 call.answer(localStream);
-                call.on('stream', remoteStream => {
-                    document.getElementById('remote-audio').srcObject = remoteStream;
-                });
-                document.getElementById('call-status').innerText = "In Call";
+                setupCallEvents(call);
             });
-            
+
             peer.on('error', err => {
                 alert("Peer error: " + err.type);
             });
         }
 
-        window.onload = async function() {
+        function setupCallEvents(call) {
+            currentCall = call;
+            call.on('stream', remoteStream => {
+                document.getElementById('remote-audio').srcObject = remoteStream;
+            });
+            document.getElementById('call-status').innerText = "In Call";
+            document.getElementById('stop-btn').disabled = false;
+        }
+
+        window.onload = async function () {
+            const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.has('caller')) {
                 document.getElementById('setup-area').style.display = 'none';
                 await initMedia();
-                if(!localStream) return;
-
+                if (!localStream) return;
+                
                 const callerId = urlParams.get('caller');
                 document.getElementById('calling-area').style.display = 'block';
                 document.getElementById('call-status').innerText = "Connecting...";
-
+                
                 peer = new Peer();
-
                 peer.on('open', id => {
                     const call = peer.call(callerId, localStream);
-                    call.on('stream', remoteStream => {
-                        document.getElementById('remote-audio').srcObject = remoteStream;
-                    });
-                    document.getElementById('call-status').innerText = "Calling host...";
-                });
-
-                peer.on('call', call => {
-                    call.answer(localStream);
-                    call.on('stream', remoteStream => {
-                        document.getElementById('remote-audio').srcObject = remoteStream;
-                    });
-                    document.getElementById('call-status').innerText = "In Call";
+                    setupCallEvents(call);
                 });
 
                 peer.on('error', err => {
@@ -160,6 +158,47 @@
 
         function copyLink() {
             navigator.clipboard.writeText(linkHref).then(() => alert("Copied!"));
+        }
+
+        function startRecording() {
+            audioChunks = [];
+            mediaRecorder = new MediaRecorder(localStream);
+            mediaRecorder.ondataavailable = event => {
+                audioChunks.push(event.data);
+            };
+            mediaRecorder.onstop = () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const audioUrl = URL.createObjectURL(audioBlob);
+                const a = document.createElement('a');
+                a.href = audioUrl;
+                a.download = 'call_recording.wav';
+                a.click();
+            };
+            mediaRecorder.start();
+            
+            seconds = 0;
+            document.getElementById('timer').innerText = "00:00";
+            timerInterval = setInterval(updateTimer, 1000);
+
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('stop-btn').disabled = false;
+        }
+
+        function updateTimer() {
+            seconds++;
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            document.getElementById('timer').innerText = 
+                (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            clearInterval(timerInterval);
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('stop-btn').disabled = true;
         }
     </script>
 </body>
