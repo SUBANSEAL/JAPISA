@@ -33,55 +33,45 @@
             background-image: url('https://github.com/SUBANSEAL/JAPISA/blob/main/final.jpeg?raw=true');
             background-size: cover;
             background-position: center;
-            border: 3px solid #b45309;
-            padding: 30px 24px;
+            border: 3px solid #f59e0b;
+            padding: 35px 24px;
             border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 0 30px rgba(217, 119, 6, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.2);
             margin-bottom: 24px;
             position: relative;
         }
-        .brand-header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.45);
-            border-radius: 17px;
-            pointer-events: none;
-        }
-        .brand-logo, .brand-title, .brand-subtitle {
-            position: relative;
-            z-index: 1;
-        }
         .brand-logo {
-            width: 85px;
-            height: 85px;
+            width: 90px;
+            height: 90px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid var(--accent-ambient);
+            border: 3px solid #fbbf24;
             margin-bottom: 12px;
-            box-shadow: 0 0 15px rgba(217, 119, 6, 0.4);
+            box-shadow: 0 0 25px #fbbf24, 0 0 10px #d97706;
         }
         .brand-title {
-            font-size: 2.2rem;
+            font-size: 2.5rem;
             font-weight: 900;
             color: #FFFFFF;
-            letter-spacing: 3px;
+            letter-spacing: 4px;
             margin: 0;
             text-transform: uppercase;
             font-family: 'Arial Black', Gadget, sans-serif;
+            text-shadow: 0 0 20px #fbbf24, 0 0 10px #d97706, 0 2px 4px rgba(0,0,0,0.8);
         }
         .brand-subtitle {
-            font-size: 1.1rem;
-            color: var(--accent-ambient);
-            margin: 6px 0 0 0;
-            font-weight: 600;
+            font-size: 1.3rem;
+            color: #fef08a;
+            margin: 10px 0 0 0;
+            font-weight: 900;
+            text-shadow: 0 0 15px #d97706, 0 2px 4px rgba(0,0,0,0.9);
+            letter-spacing: 1.5px;
         }
         .control-panel {
             background-color: var(--card-slate);
             border: 1px solid var(--border-subtle);
             padding: 24px;
             border-radius: 16px;
-            margin: 20px 0;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
             text-align: center;
         }
