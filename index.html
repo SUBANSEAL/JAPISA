@@ -9,12 +9,11 @@
             --primary-green: #28a745;
             --hover-green: #218838;
             --danger-red: #dc3545;
-            --bg-light: #f4f7f6;
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-            color: #333;
+            color: #ffffff;
             padding: 20px;
             max-width: 900px;
             margin: auto;
@@ -24,10 +23,12 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            background: white;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
             padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border-radius: 14px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
             margin-bottom: 20px;
         }
         .brand-logo {
@@ -41,7 +42,7 @@
         .brand-title {
             font-size: 1.8rem;
             font-weight: 900;
-            color: #333;
+            color: #ffffff;
             letter-spacing: 2px;
             margin: 0;
             text-transform: uppercase;
@@ -49,29 +50,40 @@
         }
         .brand-subtitle {
             font-size: 1rem;
-            color: #666;
+            color: #cbd5e1;
             margin: 5px 0 0 0;
         }
         .control-panel {
-            background-color: #ffffff;
-            border: 2px solid var(--primary-green);
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
             padding: 20px;
-            border-radius: 12px;
+            border-radius: 14px;
             margin: 15px 0;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
             text-align: center;
         }
         .info-panel {
-            background-color: #e9ecef;
+            background-color: rgba(0, 0, 0, 0.2);
             border-left: 4px solid #007bff;
             padding: 10px 15px;
             margin-bottom: 15px;
             text-align: left;
             border-radius: 0 8px 8px 0;
         }
-        .info-panel p { margin: 5px 0; font-size: 16px; }
-        .info-panel strong { color: #333; }
-        .timer-display { font-size: 2.5rem; font-weight: bold; color: #333; margin: 10px 0; font-family: monospace; }
+        .info-panel p { margin: 5px 0; font-size: 16px; color: #f1f5f9; }
+        .info-panel strong { color: #ffffff; }
+        .timer-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ffffff;
+            margin: 10px 0;
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.3);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 8px;
+        }
         .btn-group { display: flex; justify-content: center; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
         button {
             padding: 12px 24px;
@@ -87,20 +99,29 @@
         #stop-btn { background-color: #ff9800; color: white; }
         #end-btn { background-color: var(--danger-red); color: white; }
         #mute-btn { background-color: #6c757d; color: white; }
-        button:disabled { background-color: #cccccc; cursor: not-allowed; }
-        .setup-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        button:disabled { background-color: #475569; color: #94a3b8; cursor: not-allowed; }
+        .setup-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
         input, select {
             width: 100%;
             padding: 12px;
             margin: 10px 0;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
             box-sizing: border-box;
             font-size: 16px;
+            color: #0f172a;
         }
         .status-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-weight: bold; margin-bottom: 10px; }
-        .status-init { background: #fff3cd; color: #856404; }
-        .status-connected { background: #d4edda; color: #155724; }
+        .status-init { background: #fef08a; color: #856404; }
+        .status-connected { background: #bbf7d0; color: #155724; }
         audio { display: none; }
     </style>
 </head>
@@ -116,7 +137,7 @@
         <input type="text" id="host-name" placeholder="Enter Host Name">
         <input type="text" id="guest-name" placeholder="Enter Guest Name">
         <input type="text" id="topic" placeholder="Enter Meeting Topic">
-        <label for="language">Select State / Language:</label>
+        <label for="language" style="color: #cbd5e1;">Select State / Language:</label>
         <select id="language">
             <optgroup label="Popular Regions">
                 <option value="Hindi">Hindi (भारत)</option>
@@ -136,7 +157,7 @@
     </div>
 
     <div id="link-card" class="setup-card" style="display:none; margin-top:20px;">
-        <p>Your Meeting Link:</p>
+        <p style="color: #cbd5e1;">Your Meeting Link:</p>
         <input type="text" id="share-link" readonly>
         <button onclick="copyLink()" style="background:#28a745; color:white; width:100%;">Copy Meeting Link</button>
     </div>
