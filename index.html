@@ -3,61 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JAPISA</title>
+    <title>JAPISA - Pro Audio System</title>
     <style>
-        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: auto; }
-        .control-box {
-            background-color: #d4edda;
-            border: 1px solid #c3e6cb;
-            padding: 15px;
-            border-radius: 5px;
-            margin: 10px 0;
-            font-weight: bold;
+        :root {
+            --primary-green: #28a745;
+            --hover-green: #218838;
+            --danger-red: #dc3545;
+            --bg-light: #f4f7f6;
         }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-light); padding: 20px; max-width: 900px; margin: auto; }
+        .control-panel {
+            background-color: #ffffff;
+            border: 2px solid var(--primary-green);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .timer-display { font-size: 2.5rem; font-weight: bold; color: #333; margin: 10px 0; font-family: monospace; }
+        .btn-group { display: flex; justify-content: center; gap: 15px; margin-top: 15px; flex-wrap: wrap; }
         button {
-            padding: 10px 20px;
+            padding: 12px 24px;
             font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
             cursor: pointer;
-            margin-right: 10px;
+            border: none;
+            transition: transform 0.1s, background-color 0.2s;
         }
-        #start-btn { background-color: #28a745; color: white; border: none; }
-        #stop-btn { background-color: #dc3545; color: white; border: none; }
-        button:disabled { background-color: #ccc; cursor: not-allowed; }
-        video { width: 100%; max-width: 400px; display: block; margin-top: 10px; }
+        button:active { transform: scale(0.98); }
+        #start-btn { background-color: var(--primary-green); color: white; }
+        #stop-btn { background-color: var(--danger-red); color: white; }
+        #mute-btn { background-color: #ffc107; color: #333; }
+        button:disabled { background-color: #cccccc; cursor: not-allowed; }
+        .setup-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .status-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-weight: bold; margin-bottom: 10px; }
+        .status-init { background: #fff3cd; color: #856404; }
+        .status-connected { background: #d4edda; color: #155724; }
+        .status-reconnecting { background: #cce5ff; color: #004085; }
+        audio { display: none; }
     </style>
 </head>
 <body>
 
-    <h2>Audio Calling System</h2>
+    <h2>JAPISA Pro State-Wise Audio System</h2>
     
-    <div id="setup-area">
-        <input type="text" id="username" placeholder="Enter your name">
-        <input type="text" id="topic" placeholder="Enter topic">
+    <div id="setup-card" class="setup-card">
+        <input type="text" id="username" placeholder="Enter your Name / ID">
+        <input type="text" id="topic" placeholder="Enter Meeting Topic">
+        <label for="language">Select State / Language:</label>
         <select id="language">
-            <option value="Hindi">Hindi</option>
-            <option value="English">English</option>
+            <optgroup label="Popular Regions">
+                <option value="Hindi">Hindi (भारत)</option>
+                <option value="Bengali">Bengali (पश्चिम बंगाल / असम)</option>
+                <option value="Assamese">Assamese (असम)</option>
+                <option value="Marathi">Marathi (महाराष्ट्र)</option>
+                <option value="Telugu">Telugu (आंध्र प्रदेश / तेलंगाना)</option>
+                <option value="Tamil">Tamil (तमिलनाडु)</option>
+                <option value="Gujarati">Gujarati (गुजरात)</option>
+                <option value="Kannada">Kannada (कर्नाटक)</option>
+                <option value="Malayalam">Malayalam (केरल)</option>
+                <option value="Punjabi">Punjabi (पंजाब)</option>
+                <option value="Odia">Odia (ओडिशा)</option>
+            </optgroup>
+            <optgroup label="All States & UTs">
+                <option value="English">English (Global/All)</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                <option value="Bihar">Bihar</option>
+                <option value="Chhattisgarh">Chhattisgarh</option>
+                <option value="Goa">Goa</option>
+                <option value="Haryana">Haryana</option>
+                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                <option value="Jharkhand">Jharkhand</option>
+                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                <option value="Manipur">Manipur</option>
+                <option value="Meghalaya">Meghalaya</option>
+                <option value="Mizoram">Mizoram</option>
+                <option value="Nagaland">Nagaland</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Sikkim">Sikkim</option>
+                <option value="Tripura">Tripura</option>
+                <option value="Uttarakhand">Uttarakhand</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                <option value="Delhi">Delhi</option>
+            </optgroup>
         </select>
-        <button onclick="startCall()">Generate Meeting Link</button>
+        <button id="start-call-btn" style="width:100%; background:#007bff; color:white; margin-top:10px;">Generate Meeting Link</button>
     </div>
 
-    <div id="link-section" style="display:none;">
-        <p>Share this link:</p>
-        <a id="generated-link" target="_blank"></a>
-        <button onclick="copyLink()">Copy Link</button>
+    <div id="link-card" class="setup-card" style="display:none; margin-top:20px;">
+        <p>Your Meeting Link:</p>
+        <input type="text" id="share-link" readonly>
+        <button onclick="copyLink()" style="background:#28a745; color:white; width:100%;">Copy Meeting Link</button>
     </div>
 
-    <div id="calling-area" style="display:none;">
-        <h3 id="call-status">Initializing...</h3>
+    <div id="calling-area" class="control-panel" style="display:none;">
+        <div id="connection-status" class="status-badge status-init">Initializing...</div>
+        <div>Call Topic: <span id="display-topic" style="font-weight:bold;"></span></div>
         
-        <div class="control-box">
-            ऑडियो रिकॉर्डिंग: <span id="timer">00:00</span> <br><br>
-            <button id="start-btn" onclick="startRecording()">START RECORDING</button>
-            <button id="stop-btn" onclick="stopRecording()" disabled>END CALL</button>
+        <div class="timer-display" id="timer">00:00</div>
+        
+        <div class="btn-group">
+            <button id="start-btn" onclick="startRecording()">🟢 START RECORDING</button>
+            <button id="stop-btn" onclick="stopRecording()" disabled>🔴 END CALL</button>
+            <button id="mute-btn" onclick="toggleMute()" disabled>🎙️ MUTE</button>
         </div>
 
-        <h4>Local Audio</h4>
         <audio id="local-audio" autoplay muted></audio>
-        <h4>Remote Audio</h4>
         <audio id="remote-audio" autoplay></audio>
     </div>
 
@@ -67,115 +132,202 @@
         let peer;
         let currentCall;
         let linkHref = "";
-        
         let mediaRecorder;
         let audioChunks = [];
         let timerInterval;
         let seconds = 0;
+        let isMuted = false;
+        let isInitiator = false;
+        let remotePeerId = null;
+        let topicName = "General Meeting";
+        let languageName = "Hindi";
+        let reconnectionAttempts = 0;
+        const MAX_RECONNECT_ATTEMPTS = 5;
 
         async function initMedia() {
             try {
-                localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+                const constraints = {
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    },
+                    video: false
+                };
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
                 document.getElementById('local-audio').srcObject = localStream;
             } catch (err) {
-                alert("Could not access microphone.");
+                alert("Microphone access is required for this application.");
+                console.error(err);
             }
         }
 
-        async function startCall() {
-            const username = document.getElementById('username').value;
-            const topic = document.getElementById('topic').value;
+        document.getElementById('start-call-btn').onclick = async () => {
+            const username = document.getElementById('username').value.trim();
+            const topic = document.getElementById('topic').value.trim();
             const language = document.getElementById('language').value;
             
             if (!username || !topic) {
-                alert('Please enter both name and topic');
+                alert('Please enter both your name and the meeting topic.');
                 return;
             }
 
-            localStorage.setItem('username', username);
-            localStorage.setItem('topic', topic);
-            localStorage.setItem('language', language);
+            isInitiator = true;
+            topicName = topic;
+            languageName = language;
 
             await initMedia();
             if (!localStream) return;
 
             peer = new Peer(username);
 
+            setupPeerListeners(username);
+        };
+
+        function setupPeerListeners(myId) {
             peer.on('open', id => {
-                linkHref = window.location.origin + window.location.pathname + "?caller=" + encodeURIComponent(id) + "&topic=" + encodeURIComponent(topic) + "&lang=" + encodeURIComponent(language);
-                const linkElement = document.getElementById('generated-link');
-                linkElement.href = linkHref;
-                linkElement.innerText = linkHref;
+                linkHref = window.location.origin + window.location.pathname + 
+                           "?caller=" + encodeURIComponent(id) + 
+                           "&topic=" + encodeURIComponent(topicName) + 
+                           "&lang=" + encodeURIComponent(languageName);
                 
-                document.getElementById('setup-area').style.display = 'none';
-                document.getElementById('link-section').style.display = 'block';
+                document.getElementById('share-link').value = linkHref;
+                document.getElementById('setup-card').style.display = 'none';
+                document.getElementById('link-card').style.display = 'block';
+                document.getElementById('display-topic').innerText = topicName;
                 document.getElementById('calling-area').style.display = 'block';
-                document.getElementById('call-status').innerText = "Waiting for guest...";
+                updatesStatus("Waiting for guest...", "status-init");
             });
 
             peer.on('call', call => {
                 currentCall = call;
+                remotePeerId = call.peer;
                 call.answer(localStream);
                 setupCallEvents(call);
             });
 
             peer.on('error', err => {
-                alert("Peer error: " + err.type);
+                console.error("Peer error:", err);
+                if (err.type === 'peer-unavailable' || err.type === 'connection-closed') {
+                    attemptReconnection();
+                }
             });
         }
 
         function setupCallEvents(call) {
             currentCall = call;
+            reconnectionAttempts = 0;
+            
             call.on('stream', remoteStream => {
                 document.getElementById('remote-audio').srcObject = remoteStream;
             });
-            document.getElementById('call-status').innerText = "In Call";
+            
+            call.on('close', () => {
+                updatesStatus("Call Ended. Attempting reconnect...", "status-reconnecting");
+                attemptReconnection();
+            });
+
+            updatesStatus("Connected", "status-connected");
             document.getElementById('stop-btn').disabled = false;
+            document.getElementById('mute-btn').disabled = false;
         }
 
-        window.onload = async function () {
+        function updatesStatus(text, className) {
+            const badge = document.getElementById('connection-status');
+            badge.innerText = text;
+            badge.className = "status-badge " + className;
+        }
+
+        function attemptReconnection() {
+            if (reconnectionAttempts >= MAX_RECONNECT_ATTEMPTS) {
+                updatesStatus("Connection Lost. Please refresh.", "status-init");
+                return;
+            }
+            reconnectionAttempts++;
+            updatesStatus(`Reconnecting (${reconnectionAttempts}/${MAX_RECONNECT_ATTEMPTS})...`, "status-reconnecting");
+            
+            setTimeout(async () => {
+                if (isInitiator && remotePeerId) {
+                    const call = peer.call(remotePeerId, localStream);
+                    setupCallEvents(call);
+                } else if (!isInitiator && remotePeerId) {
+                    const call = peer.call(remotePeerId, localStream);
+                    setupCallEvents(call);
+                }
+            }, 3000);
+        }
+
+        window.onload = async () => {
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.has('caller')) {
-                document.getElementById('setup-area').style.display = 'none';
+                isInitiator = false;
+                document.getElementById('setup-card').style.display = 'none';
                 await initMedia();
                 if (!localStream) return;
                 
-                const callerId = urlParams.get('caller');
+                remotePeerId = urlParams.get('caller');
+                topicName = urlParams.get('topic') || "General Meeting";
+                
+                document.getElementById('display-topic').innerText = topicName;
                 document.getElementById('calling-area').style.display = 'block';
-                document.getElementById('call-status').innerText = "Connecting...";
+                updatesStatus("Connecting...", "status-init");
                 
                 peer = new Peer();
+                
                 peer.on('open', id => {
-                    const call = peer.call(callerId, localStream);
+                    const call = peer.call(remotePeerId, localStream);
                     setupCallEvents(call);
                 });
 
                 peer.on('error', err => {
-                    alert("Connection error: " + err.type);
+                    console.error("Client Peer error:", err);
+                    attemptReconnection();
                 });
             }
         };
 
         function copyLink() {
-            navigator.clipboard.writeText(linkHref).then(() => alert("Copied!"));
+            const copyText = document.getElementById("share-link");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                alert("Link copied! Send it to your guest.");
+            });
+        }
+
+        function toggleMute() {
+            if (!localStream) return;
+            isMuted = !isMuted;
+            localStream.getAudioTracks().forEach(track => track.enabled = !isMuted);
+            const muteBtn = document.getElementById('mute-btn');
+            muteBtn.innerText = isMuted ? "🎙️ UNMUTE" : "🎙️ MUTE";
+            muteBtn.style.backgroundColor = isMuted ? "#dc3545" : "#ffc107";
+            muteBtn.style.color = isMuted ? "white" : "#333";
         }
 
         function startRecording() {
             audioChunks = [];
-            mediaRecorder = new MediaRecorder(localStream);
+            try {
+                mediaRecorder = new MediaRecorder(localStream);
+            } catch (e) {
+                alert('MediaRecorder not supported on this browser.');
+                return;
+            }
+            
             mediaRecorder.ondataavailable = event => {
-                audioChunks.push(event.data);
+                if (event.data.size > 0) audioChunks.push(event.data);
             };
+            
             mediaRecorder.onstop = () => {
                 const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
                 const audioUrl = URL.createObjectURL(audioBlob);
                 const a = document.createElement('a');
                 a.href = audioUrl;
-                a.download = 'call_recording.wav';
+                a.download = `JAPISA_Recording_${new Date().toISOString().slice(0,10)}.wav`;
                 a.click();
             };
-            mediaRecorder.start();
             
+            mediaRecorder.start();
             seconds = 0;
             document.getElementById('timer').innerText = "00:00";
             timerInterval = setInterval(updateTimer, 1000);
@@ -198,8 +350,9 @@
             }
             clearInterval(timerInterval);
             document.getElementById('start-btn').disabled = false;
-            document.getElementById('stop-btn').disabled = true;
         }
     </script>
 </body>
 </html>
+
+पेस्ट करने के बाद ऊपर दाएँ कोने में 'Commit changes' पर क्लिक करना न भूलिएगा।
