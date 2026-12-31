@@ -14,20 +14,35 @@
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-light); padding: 20px; max-width: 900px; margin: auto; }
         .brand-header {
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 15px;
             background: white;
-            padding: 15px 25px;
+            padding: 20px;
             border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
             margin-bottom: 20px;
         }
         .brand-logo {
-            width: 60px;
-            height: 60px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             object-fit: cover;
             border: 2px solid var(--primary-green);
+            margin-bottom: 10px;
+        }
+        .brand-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #333;
+            letter-spacing: 2px;
+            margin: 0;
+            text-transform: uppercase;
+            font-family: 'Arial Black', Gadsans-serif;
+        }
+        .brand-subtitle {
+            font-size: 1rem;
+            color: #666;
+            margin: 5px 0 0 0;
         }
         .control-panel {
             background-color: #ffffff;
@@ -85,7 +100,8 @@
 
     <header class="brand-header">
         <img src="https://github.com/SUBANSEAL/JAPISA/blob/main/logo.jpeg?raw=true" alt="JAPISA Logo" class="brand-logo">
-        <h2>JAPISA Pro State-Wise Audio System</h2>
+        <h1 class="brand-title">JAPISA</h1>
+        <p class="brand-subtitle">Pro State-Wise Audio System</p>
     </header>
     
     <div id="setup-card" class="setup-card">
