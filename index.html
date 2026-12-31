@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JAPISA - Complete Audio System</title>
+    <title>JAPISA - Controlled Audio System</title>
     <style>
         :root {
             --primary-green: #28a745;
@@ -61,7 +61,6 @@
         .status-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-weight: bold; margin-bottom: 10px; }
         .status-init { background: #fff3cd; color: #856404; }
         .status-connected { background: #d4edda; color: #155724; }
-        .status-reconnecting { background: #cce5ff; color: #004085; }
         audio { display: none; }
     </style>
 </head>
@@ -111,10 +110,10 @@
         <div class="timer-display" id="timer">00:00</div>
         
         <div class="btn-group">
-            <button id="start-btn" onclick="startRecording()">🟢 START RECORDING</button>
-            <button id="stop-btn" onclick="stopRecording()" disabled>⏸️ STOP RECORDING</button>
+            <button id="start-btn" onclick="hostStartRecording()">🟢 START RECORDING</button>
+            <button id="stop-btn" onclick="hostStopRecording()" disabled>⏸️ STOP RECORDING</button>
             <button id="mute-btn" onclick="toggleMute()" disabled>🎙️ MUTE</button>
-            <button id="end-btn" onclick="endCallAndReset()" disabled>🔴 END CALL</button>
+            <button id="end-btn" onclick="hostEndCall()" disabled>🔴 END CALL</button>
         </div>
 
         <audio id="local-audio" autoplay muted></audio>
@@ -126,6 +125,7 @@
         let localStream;
         let peer;
         let currentCall;
+        let dataConn;
         let linkHref = "";
         let mediaRecorder;
         let audioChunks = [];
@@ -140,24 +140,16 @@
         let topicName = "";
         let languageName = "";
 
-        let reconnectionAttempts = 0;
-        const MAX_RECONNECT_ATTEMPTS = 5;
-
         async function initMedia() {
             try {
                 const constraints = {
-                    audio: {
-                        echoCancellation: true,
-                        noiseSuppression: true,
-                        autoGainControl: true
-                    },
+                    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
                     video: false
                 };
                 localStream = await navigator.mediaDevices.getUserMedia(constraints);
                 document.getElementById('local-audio').srcObject = localStream;
             } catch (err) {
-                alert("Microphone access is required for this application.");
-                console.error(err);
+                alert("Microphone access is required.");
             }
         }
 
@@ -173,16 +165,10 @@
             }
 
             isInitiator = true;
-
             await initMedia();
             if (!localStream) return;
 
             peer = new Peer(hostName);
-
-            setupPeerListeners(hostName);
-        };
-
-        function setupPeerListeners(myId) {
             peer.on('open', id => {
                 linkHref = window.location.origin + window.location.pathname + 
                            "?caller=" + encodeURIComponent(id) + 
@@ -206,9 +192,40 @@
                 setupCallEvents(call);
             });
 
-            peer.on('error', err => {
-                console.error("Peer error:", err);
+            peer.on('connection', conn => {
+                dataConn = conn;
+                setupDataHandlers();
             });
+        };
+
+        function setupDataHandlers() {
+            dataConn.on('data', data => {
+                if (data === 'start-rec') triggerRemoteStartRec();
+                else if (data === 'stop-rec') triggerRemoteStopRec();
+                else if (data === 'end-call') triggerRemoteEndCall();
+            });
+        }
+
+        function triggerRemoteStartRec() {
+            if (!isInitiator) {
+                document.getElementById('start-btn').disabled = true;
+                document.getElementById('stop-btn').disabled = false;
+                startTimerOnly();
+            }
+        }
+
+        function triggerRemoteStopRec() {
+            if (!isInitiator) {
+                document.getElementById('start-btn').disabled = false;
+                document.getElementById('stop-btn').disabled = true;
+                clearInterval(timerInterval);
+            }
+        }
+
+        function triggerRemoteEndCall() {
+            if (!isInitiator) {
+                cleanupSystem();
+            }
         }
 
         function updateDisplayInfo() {
@@ -220,19 +237,15 @@
 
         function setupCallEvents(call) {
             currentCall = call;
-            reconnectionAttempts = 0;
-            
             call.on('stream', remoteStream => {
                 document.getElementById('remote-audio').srcObject = remoteStream;
             });
-            
-            call.on('close', () => {
-                updatesStatus("Call Ended.", "status-init");
-            });
-
             updatesStatus("Connected", "status-connected");
-            document.getElementById('end-btn').disabled = false;
-            document.getElementById('mute-btn').disabled = false;
+            
+            if (isInitiator) {
+                document.getElementById('end-btn').disabled = false;
+                document.getElementById('mute-btn').disabled = false;
+            }
         }
 
         function updatesStatus(text, className) {
@@ -259,11 +272,16 @@
                 document.getElementById('calling-area').style.display = 'block';
                 updatesStatus("Connecting...", "status-init");
                 
+                document.getElementById('start-btn').disabled = true;
+                document.getElementById('stop-btn').disabled = true;
+                document.getElementById('end-btn').disabled = true;
+
                 peer = new Peer();
-                
                 peer.on('open', id => {
                     const call = peer.call(remotePeerId, localStream);
                     setupCallEvents(call);
+                    dataConn = peer.connect(remotePeerId);
+                    setupDataHandlers();
                 });
             }
         };
@@ -271,9 +289,7 @@
         function copyLink() {
             const copyText = document.getElementById("share-link");
             copyText.select();
-            navigator.clipboard.writeText(copyText.value).then(() => {
-                alert("Link copied!");
-            });
+            navigator.clipboard.writeText(copyText.value).then(() => alert("Copied!"));
         }
 
         function toggleMute() {
@@ -285,7 +301,7 @@
             muteBtn.style.backgroundColor = isMuted ? "#dc3545" : "#6c757d";
         }
 
-        function startRecording() {
+        function hostStartRecording() {
             audioChunks = [];
             try {
                 mediaRecorder = new MediaRecorder(localStream);
@@ -293,11 +309,9 @@
                 alert('MediaRecorder not supported.');
                 return;
             }
-            
             mediaRecorder.ondataavailable = event => {
                 if (event.data.size > 0) audioChunks.push(event.data);
             };
-            
             mediaRecorder.onstop = () => {
                 if (audioChunks.length === 0) return;
                 const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
@@ -307,46 +321,58 @@
                 a.download = `JAPISA_${languageName}_${topicName}_${new Date().toISOString().slice(0,10)}.wav`;
                 a.click();
             };
-            
             mediaRecorder.start();
+            startTimerOnly();
+            document.getElementById('start-btn').disabled = true;
+            document.getElementById('stop-btn').disabled = false;
+
+            if (dataConn && dataConn.open) {
+                dataConn.send('start-rec');
+            }
+        }
+
+        function startTimerOnly() {
             seconds = 0;
             document.getElementById('timer').innerText = "00:00";
             clearInterval(timerInterval);
-            timerInterval = setInterval(updateTimer, 1000);
-
-            document.getElementById('start-btn').disabled = true;
-            document.getElementById('stop-btn').disabled = false;
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                document.getElementById('timer').innerText = 
+                    (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
+            }, 1000);
         }
 
-        function updateTimer() {
-            seconds++;
-            const mins = Math.floor(seconds / 60);
-            const secs = seconds % 60;
-            document.getElementById('timer').innerText = 
-                (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
-        }
-
-        function stopRecording() {
+        function hostStopRecording() {
             if (mediaRecorder && mediaRecorder.state !== 'inactive') {
                 mediaRecorder.stop();
             }
             clearInterval(timerInterval);
             document.getElementById('start-btn').disabled = false;
             document.getElementById('stop-btn').disabled = true;
+
+            if (dataConn && dataConn.open) {
+                dataConn.send('stop-rec');
+            }
         }
 
-        function endCallAndReset() {
-            stopRecording();
+        function hostEndCall() {
+            if (dataConn && dataConn.open) {
+                dataConn.send('end-call');
+            }
+            cleanupSystem();
+        }
+
+        function cleanupSystem() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            clearInterval(timerInterval);
             
-            if (currentCall) {
-                currentCall.close();
-            }
-            if (peer) {
-                peer.destroy();
-            }
-            if (localStream) {
-                localStream.getTracks().forEach(track => track.stop());
-            }
+            if (currentCall) currentCall.close();
+            if (peer) peer.destroy();
+            if (localStream) localStream.getTracks().forEach(track => track.stop());
 
             document.getElementById('calling-area').style.display = 'none';
             document.getElementById('link-card').style.display = 'none';
