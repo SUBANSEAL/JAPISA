@@ -9,16 +9,18 @@
             --primary-green: #10B981;
             --hover-green: #059669;
             --danger-red: #EF4444;
-            --accent-blue: #3B82F6;
-            --bg-dark: #0F172A;
-            --card-bg: #1E293B;
-            --input-bg: #FFFFFF;
-            --text-main: #F8FAFC;
-            --text-muted: #94A3B8;
+            --accent-bronze: #CD7F32;
+            --accent-gold: #D4AF37;
+            --bg-deep-black: #050505;
+            --card-surface: #121212;
+            --input-surface: #1E1E1E;
+            --text-main: #FFFFFF;
+            --text-muted: #A0A0A0;
+            --border-subtle: #333333;
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--bg-dark) 0%, #334155 100%);
+            background: radial-gradient(circle at center, #1A1A1A 0%, var(--bg-deep-black) 100%);
             color: var(--text-main);
             padding: 20px;
             max-width: 900px;
@@ -29,11 +31,11 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            background: var(--card-bg);
-            border: 1px solid #334155;
+            background: var(--card-surface);
+            border: 2px solid var(--accent-bronze);
             padding: 24px;
             border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(205, 127, 50, 0.2);
             margin-bottom: 24px;
         }
         .brand-logo {
@@ -41,57 +43,60 @@
             height: 90px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid var(--primary-green);
+            border: 3px solid var(--accent-gold);
             margin-bottom: 12px;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
         }
         .brand-title {
-            font-size: 2rem;
+            font-size: 2.2rem;
             font-weight: 900;
-            color: #FFFFFF;
-            letter-spacing: 3px;
+            color: var(--accent-gold);
+            letter-spacing: 4px;
             margin: 0;
             text-transform: uppercase;
             font-family: 'Arial Black', Gadget, sans-serif;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.7);
         }
         .brand-subtitle {
             font-size: 1.1rem;
-            color: var(--text-muted);
+            color: var(--accent-bronze);
             margin: 6px 0 0 0;
-            font-weight: 500;
+            font-weight: 600;
+            letter-spacing: 1px;
         }
         .control-panel {
-            background-color: var(--card-bg);
-            border: 1px solid #334155;
-            padding: 24px;
+            background-color: var(--card-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 28px;
             border-radius: 16px;
             margin: 20px 0;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
             text-align: center;
         }
         .info-panel {
-            background-color: #0F172A;
-            border-left: 5px solid var(--accent-blue);
-            padding: 14px 20px;
+            background-color: var(--bg-deep-black);
+            border-left: 5px solid var(--accent-gold);
+            padding: 16px 20px;
             margin-bottom: 20px;
             text-align: left;
             border-radius: 0 10px 10px 0;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
         }
         .info-panel p { margin: 6px 0; font-size: 16px; color: #E2E8F0; }
-        .info-panel strong { color: var(--accent-blue); }
+        .info-panel strong { color: var(--accent-gold); }
         .timer-display {
-            font-size: 3rem;
+            font-size: 3.5rem;
             font-weight: bold;
-            color: #FFFFFF;
+            color: var(--accent-gold);
             margin: 15px 0;
             font-family: monospace;
-            background: #0F172A;
+            background: var(--bg-deep-black);
             display: inline-block;
-            padding: 10px 30px;
+            padding: 10px 35px;
             border-radius: 12px;
-            border: 1px solid #334155;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+            border: 2px solid var(--accent-bronze);
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.8);
         }
         .btn-group { display: flex; justify-content: center; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
         button {
@@ -102,47 +107,48 @@
             cursor: pointer;
             border: none;
             transition: transform 0.1s, background-color 0.2s, box-shadow 0.2s;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
         }
         button:hover { transform: translateY(-2px); }
         button:active { transform: translateY(0); }
         #start-btn { background-color: var(--primary-green); color: white; }
-        #start-btn:hover { background-color: var(--hover-green); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); }
-        #stop-btn { background-color: #F59E0B; color: white; }
-        #stop-btn:hover { background-color: #D97706; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4); }
+        #start-btn:hover { background-color: var(--hover-green); box-shadow: 0 0 20px rgba(16, 185, 129, 0.6); }
+        #stop-btn { background-color: #D97706; color: white; }
+        #stop-btn:hover { background-color: #B45309; box-shadow: 0 0 20px rgba(217, 119, 6, 0.6); }
         #end-btn { background-color: var(--danger-red); color: white; }
-        #end-btn:hover { background-color: #DC2626; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); }
-        #mute-btn { background-color: #64748B; color: white; }
-        #mute-btn:hover { background-color: #475569; }
-        button:disabled { background-color: #334155; color: var(--text-muted); cursor: not-allowed; box-shadow: none; }
+        #end-btn:hover { background-color: #991B1B; box-shadow: 0 0 20px rgba(239, 68, 68, 0.6); }
+        #mute-btn { background-color: #374151; color: white; }
+        #mute-btn:hover { background-color: #1F2937; }
+        button:disabled { background-color: #262626; color: #555555; cursor: not-allowed; box-shadow: none; border: 1px solid #333; }
         .setup-card {
-            background: var(--card-bg);
-            border: 1px solid #334155;
+            background: var(--card-surface);
+            border: 1px solid var(--border-subtle);
             padding: 30px;
             border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
         }
         input, select {
             width: 100%;
-            padding: 14px;
+            padding: 16px;
             margin: 12px 0;
-            background: var(--input-bg);
-            border: 2px solid #CBD5E1;
+            background: var(--input-surface);
+            border: 1px solid var(--border-subtle);
             border-radius: 8px;
             box-sizing: border-box;
             font-size: 16px;
-            color: #0F172A;
+            color: var(--text-main);
             font-weight: 500;
             transition: border-color 0.2s;
         }
         input:focus, select:focus {
             outline: none;
-            border-color: var(--accent-blue);
+            border-color: var(--accent-gold);
+            background: #262626;
         }
-        .status-badge { display: inline-block; padding: 8px 20px; border-radius: 24px; font-weight: bold; margin-bottom: 15px; font-size: 14px; }
-        .status-init { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-        .status-connected { background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
-         audio { display: none; }
+        .status-badge { display: inline-block; padding: 8px 20px; border-radius: 24px; font-weight: bold; margin-bottom: 15px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+        .status-init { background: #2F250A; color: #F59E0B; border: 1px solid #D97706; }
+        .status-connected { background: #064E3B; color: #34D399; border: 1px solid #059669; }
+        audio { display: none; }
     </style>
 </head>
 <body>
@@ -157,7 +163,7 @@
         <input type="text" id="host-name" placeholder="Enter Host Name">
         <input type="text" id="guest-name" placeholder="Enter Guest Name">
         <input type="text" id="topic" placeholder="Enter Meeting Topic">
-        <label for="language" style="color: var(--text-main); font-weight: 600;">Select State / Language:</label>
+        <label for="language" style="color: var(--text-muted); font-weight: 600;">Select State / Language:</label>
         <select id="language">
             <optgroup label="Popular Regions">
                 <option value="Hindi">Hindi (भारत)</option>
@@ -173,11 +179,11 @@
                 <option value="Odia">Odia (ओडिशा)</option>
             </optgroup>
         </select>
-        <button id="start-call-btn" style="width:100%; background:var(--accent-blue); color:white; margin-top:15px; padding: 16px;">Generate Meeting Link</button>
+        <button id="start-call-btn" style="width:100%; background: linear-gradient(135deg, var(--accent-gold), var(--accent-bronze)); color:black; font-weight: 900; margin-top:15px; padding: 16px; font-size: 18px; letter-spacing: 1px;">Generate Meeting Link</button>
     </div>
 
     <div id="link-card" class="setup-card" style="display:none; margin-top:20px;">
-        <p style="color: var(--text-main); font-weight: 600;">Your Meeting Link:</p>
+        <p style="color: var(--text-muted); font-weight: 600;">Your Meeting Link:</p>
         <input type="text" id="share-link" readonly>
         <button onclick="copyLink()" style="background:#10B981; color:white; width:100%; padding: 16px;">Copy Meeting Link</button>
     </div>
@@ -383,7 +389,7 @@
             localStream.getAudioTracks().forEach(track => track.enabled = !isMuted);
             const muteBtn = document.getElementById('mute-btn');
             muteBtn.innerText = isMuted ? "🎙️ UNMUTE" : "🎙️ MUTE";
-            muteBtn.style.backgroundColor = isMuted ? "#dc3545" : "#6c757d";
+            muteBtn.style.backgroundColor = isMuted ? "#EF4444" : "#374151";
         }
 
         function hostStartRecording() {
