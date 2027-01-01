@@ -434,7 +434,7 @@ function stopAllRecordings() {
 
 function saveAllRecordings() {
   Object.keys(audioChunks).forEach(key => {
-    const blob = new Blob(audioChunks[key], { type: 'audio/wav' });
+    const blob = new BlobaudioChunks['mix'].push(e.data), { type: 'audio/wav' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -443,7 +443,6 @@ function saveAllRecordings() {
   });
 }
         function hostStartRecording() {
-            audioChunks = [];
             try {
                 mediaRecorder = new MediaRecorder(destination.stream);
             } catch (e) {
