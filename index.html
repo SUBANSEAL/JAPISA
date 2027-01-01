@@ -7,11 +7,11 @@
 <script>
 async function joinCall(roomName, userName) {
   try {
-    const response = await fetch(`http://localhost:3000/get-token?room=${encodeURIComponent(roomName)}&username=${encodeURIComponent(userName)}`);
+    const response = await fetch(`http://wss://japisa-wchds8d2.livekit.cloud/get-token?room=${encodeURIComponent(roomName)}&username=${encodeURIComponent(userName)}`);
     const data = await response.json();
     
     const room = new LivekitClient.Room();
-    await room.connect('ws://localhost:7880', data.token);
+    await room.connect('ws://wss://japisa-wchds8d2.livekit.cloud', data.token);
     console.log('Connected to', room.name);
 
     room.localParticipant.tracks.forEach(pub => pub.track.attach());
