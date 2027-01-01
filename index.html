@@ -409,7 +409,40 @@ remoteSource.connect(destination);
             muteBtn.innerText = isMuted ? "🎙️ UNMUTE" : "🎙️ MUTE";
             muteBtn.style.backgroundColor = isMuted ? "#EF4444" : "#475569";
         }
+let mixedRecorder, hostRecorder, guestRecorder;
+let audioChunks = { mix: [], host: [], guest: [] };
 
+async function startAllRecordings(destinationStream, hostStream, guestStream) {
+  audioChunks = { mix: [], host: [], guest: [] };
+
+  mixedRecorder = new MediaRecorder(destinationStream);
+  hostRecorder = new MediaRecorder(hostStream);
+  guestRecorder = new MediaRecorder(guestStream);
+
+  [mixedRecorder, hostRecorder, guestRecorder].forEach((recorder, index) => {
+    const key = ['mix', 'host', 'guest'][index];
+    recorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks[key].push(e.data); };
+    recorder.start();
+  });
+}
+
+function stopAllRecordings() {
+  mixedRecorder.stop();
+  hostRecorder.stop();
+  guestRecorder.stop();
+  setTimeout(saveAllRecordings, 1000); // Wait for final data
+}
+
+function saveAllRecordings() {
+  Object.keys(audioChunks).forEach(key => {
+    const blob = new Blob(audioChunks[key], { type: 'audio/wav' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${key}-recording.wav`;
+    a.click();
+  });
+}
         function hostStartRecording() {
             audioChunks = [];
             try {
