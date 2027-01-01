@@ -413,7 +413,7 @@ remoteSource.connect(destination);
         function hostStartRecording() {
             audioChunks = [];
             try {
-                mediaRecorder = new MediaRecorder(localStream);
+                mediaRecorder = new MediaRecorder(destination.stream);
             } catch (e) {
                 alert('MediaRecorder not supported.');
                 return;
