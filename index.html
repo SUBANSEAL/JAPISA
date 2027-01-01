@@ -4,7 +4,24 @@
     <meta charset="UTF-8">
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.min.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JAPISA - Controlled Audio System</title>
+<script>
+async function joinCall(roomName, userName) {
+  try {
+    const response = await fetch(`http://localhost:3000/get-token?room=${encodeURIComponent(roomName)}&username=${encodeURIComponent(userName)}`);
+    const data = await response.json();
+    
+    const room = new LivekitClient.Room();
+    await room.connect('ws://localhost:7880', data.token);
+    console.log('Connected to', room.name);
+
+    room.localParticipant.tracks.forEach(pub => pub.track.attach());
+    room.on('trackSubscribed', track => track.attach());
+  } catch (error) {
+    console.error('Connection failed', error);
+  }
+}
+</script>
+<title>JAPISA - Controlled Audio System</title>
     <style>
         :root {
             --primary-green: #10B981;
