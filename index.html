@@ -426,76 +426,60 @@ async function startAllRecordings(destinationStream, hostStream, guestStream) {
 }
 
 function stopAllRecordings() {
-  mixedRecorder.stop();
-  hostRecorder.stop();
-  guestRecorder.stop();
-  setTimeout(saveAllRecordings, 1000); // Wait for final data
+    mixedRecorder.stop();
+    hostRecorder.stop();
+    guestRecorder.stop();
+    setTimeout(saveAllRecordings, 1000); // Wait for final data
 }
 
 function saveAllRecordings() {
-  Object.keys(audioChunks).forEach(key => {
-    const blob = new Blob(audioChunks['mix'], { type: 'audio/wav' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${key}-recording.wav`;
-    a.click();
-  });
+    Object.keys(audioChunks).forEach(key => {
+        const chunks = audioChunks[key];
+        if (!chunks || chunks.length === 0) return;
+        const blob = new Blob(chunks, { type: 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${key}-recording.wav`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+    });
 }
-        function hostStartRecording() {
-            try {
-                mediaRecorder = new MediaRecorder(destination.stream);
-            } catch (e) {
-                alert('MediaRecorder not supported.');
-                return;
-            }
-            mediaRecorder.ondataavailable = event => {
-                if (event.data.size > 0) audioChunks['mix'].push(event.data);
-            };
-            mediaRecorder.onstop = () => {
-               if (audioChunks['mix'].length === 0) return;
-                const blob = new Blob(audioChunks['mix'], {type: 'audio/wav'});
-                const audioUrl = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = audioUrl;
-                a.download = `JAPISA_${languageName}_${topicName}_${new Date().toISOString().slice(0,10)}.wav`;
-                a.click();
-            };
-            mediaRecorder.start();
-            startTimerOnly();
-            document.getElementById('start-btn').disabled = true;
-            document.getElementById('stop-btn').disabled = false;
 
-            if (dataConn && dataConn.open) {
-                dataConn.send('start-rec');
-            }
-        }
+function hostStartRecording() {
+    try {
+        mediaRecorder = new MediaRecorder(destination.stream);
+    } catch (e) {
+        alert('MediaRecorder not supported.');
+        return;
+    }
 
-        function startTimerOnly() {
-            seconds = 0;
-            document.getElementById('timer').innerText = "00:00";
-            clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                seconds++;
-                const mins = Math.floor(seconds / 60);
-                const secs = seconds % 60;
-                document.getElementById('timer').innerText = 
-                    (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
-            }, 1000);
-        }
+    audioChunks['mix'] = [];
 
-        function hostStopRecording() {
-            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                mediaRecorder.stop();
-            }
-            clearInterval(timerInterval);
-            document.getElementById('start-btn').disabled = false;
-            document.getElementById('stop-btn').disabled = true;
+    mediaRecorder.ondataavailable = event => {
+        if (event.data.size > 0) audioChunks['mix'].push(event.data);
+    };
 
-            if (dataConn && dataConn.open) {
-                dataConn.send('stop-rec');
-            }
-        }
+    mediaRecorder.onstop = () => {
+        if (audioChunks['mix'].length === 0) return;
+        const blob = new Blob(audioChunks['mix'], {type: 'audio/wav'});
+        const audioUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = audioUrl;
+        a.download = `JAPISA_${languageName}_${topicName}_${new Date().toISOString().slice(0,10)}.wav`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(audioUrl), 5000);
+    };
+
+    mediaRecorder.start();
+    startTimerOnly();
+    document.getElementById('start-btn').disabled = true;
+    document.getElementById('stop-btn').disabled = false;
+
+    if (dataConn && dataConn.open) {
+        dataConn.send('start-rec');
+    }
+}
 
         function hostEndCall() {
             if (dataConn && dataConn.open) {
