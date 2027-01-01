@@ -16,7 +16,14 @@ async function joinCall(roomName, userName) {
 
     room.localParticipant.tracks.forEach(pub => pub.track.attach());
     room.on('trackSubscribed', track => track.attach());
-  } catch (error) {
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const localSource = audioCtx.createMediaStreamSource(localStream);
+const remoteSource = audioCtx.createMediaStreamSource(remoteStream);
+const destination = audioCtx.createMediaStreamDestination();
+
+localSource.connect(destination);
+remoteSource.connect(destination);
+ } catch (error) {
     console.error('Connection failed', error);
   }
 }
