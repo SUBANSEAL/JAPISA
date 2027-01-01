@@ -3,23 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.min.js"></script>
-  <script>
-const room = new LivekitClient.Room();
-
-async function connectToRoom(url, token) {
-  await room.connect(url, token);
-  console.log('Connected to room', room.name);
-
-  room.localParticipant.tracks.forEach((publication) => {
-    publication.track.attach();
-  });
-
-  room.on('trackSubscribed', (track, publication, participant) => {
-    const element = track.attach();
-    document.body.appendChild(element);
-  });
-}
-      </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JAPISA - Controlled Audio System</title>
     <style>
