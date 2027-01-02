@@ -446,48 +446,59 @@ function saveAllRecordings() {
     });
 }
 
-function hostStartRecording() {
+let mixedRecorder, hostRecorder, guestRecorder;
     try {
-        mediaRecorder = new MediaRecorder(destination.stream);
+        audioChunks = { mix: [], host: [], guest: [] };
+        mixedRecorder = new MediaRecorder(destination.stream);
+        hostRecorder = new MediaRecorder(localStream);
+        guestRecorder = new MediaRecorder(remoteStream);
+        
+        const recorders = [mixedRecorder, hostRecorder, guestRecorder];
+        const keys = ['mix', 'host', 'guest'];
+        
+        recorders.forEach((recorder, index) => {
+            const key = keys[index];
+            recorder.ondataavailable = e => {
+                if (e.data.size > 0) audioChunks[key].push(e.data);
+            };
+            recorder.onstop = () => {
+                if (audioChunks[key].length === 0) return;
+                const blob = new Blob(audioChunks[key], { type: 'audio/wav' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `JAPISA_${key}_${languageName}_${topicName}_${new Date().toISOString().slice(0,10)}.wav`;
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+            };
+            recorder.start();
+        });
+
+        startTimerOnly();
+        document.getElementById('start-btn').disabled = true;
+        document.getElementById('stop-btn').disabled = false;
+
+        if (dataConn && dataConn.open) {
+            dataConn.send('start-rec');
+        }
     } catch (e) {
         alert('MediaRecorder not supported.');
-        return;
-    }
-
-    audioChunks['mix'] = [];
-
-    mediaRecorder.ondataavailable = event => {
-        if (event.data.size > 0) audioChunks['mix'].push(event.data);
-    };
-
-    mediaRecorder.onstop = () => {
-        if (audioChunks['mix'].length === 0) return;
-        const blob = new Blob(audioChunks['mix'], {type: 'audio/wav'});
-        const audioUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = audioUrl;
-        a.download = `JAPISA_${languageName}_${topicName}_${new Date().toISOString().slice(0,10)}.wav`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(audioUrl), 5000);
-    };
-
-    mediaRecorder.start();
-    startTimerOnly();
-    document.getElementById('start-btn').disabled = true;
-    document.getElementById('stop-btn').disabled = false;
-
-    if (dataConn && dataConn.open) {
-        dataConn.send('start-rec');
+        console.error(e);
     }
 }
 
-        function hostEndCall() {
-            if (dataConn && dataConn.open) {
-                dataConn.send('end-call');
-            }
-            cleanupSystem();
-        }
+function hostStopRecording() {
+    [mixedRecorder, hostRecorder, guestRecorder].forEach(r => {
+        if (r && r.state !== 'inactive') r.stop();
+    });
+    clearInterval(timerInterval);
+    document.getElementById('start-btn').disabled = false;
+    document.getElementById('stop-btn').disabled = true;
 
+    if (dataConn && dataConn.open) {
+        dataConn.send('stop-rec');
+    }
+}
         function cleanupSystem() {
             if (mediaRecorder && mediaRecorder.state !== 'inactive') {
                 mediaRecorder.stop();
