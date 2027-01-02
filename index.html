@@ -2,54 +2,8 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.min.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>
-async function joinCall(roomName, userName) {
-    try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        
-        const response = await fetch(`https://japisa-wchds8d2.livekit.cloud/get-token?room=${encodeURIComponent(roomName)}&username=${encodeURIComponent(userName)}`);
-        const data = await response.json();
-        const room = new LivekitClient.Room();
-        await room.connect('wss://japisa-wchds8d2.livekit.cloud', data.token);
-
-        await room.localParticipant.publishLocalAudioTrack(new LivekitClient.LocalAudioTrack(localStream.getAudioTracks()[0]));
-
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        localSource = audioCtx.createMediaStreamSource(localStream);
-
-        // 1. Destination for Mix (Host + Guest)
-        destination = audioCtx.createMediaStreamDestination();
-        localSource.connect(destination);
-
-        // 2. Destination for Host Only
-        const hostDestination = audioCtx.createMediaStreamDestination();
-        localSource.connect(hostDestination);
-        localStreamForRecording = hostDestination.stream; // Use this for host MediaRecorder
-
-        room.on('trackSubscribed', (track, publication, participant) => {
-            if (track.kind === 'audio') {
-                track.attach();
-                remoteStream = new MediaStream([track.mediaStreamTrack]);
-                remoteSource = audioCtx.createMediaStreamSource(remoteStream);
-
-                // Connect to Mix
-                remoteSource.connect(destination);
-
-                // 3. Destination for Guest Only
-                const guestDestination = audioCtx.createMediaStreamDestination();
-                remoteSource.connect(guestDestination);
-                remoteStreamForRecording = guestDestination.stream; // Use this for guest MediaRecorder
-            }
-        });
-    } catch (error) {
-        console.error('Connection failed', error);
-    }
-}
-}
-</script>
-<title>JAPISA - Controlled Audio System</title>
+    <title>JAPISA - Controlled Audio System</title>
     <style>
         :root {
             --primary-green: #10B981;
@@ -84,7 +38,6 @@ async function joinCall(roomName, userName) {
             border-radius: 20px;
             box-shadow: 0 0 30px rgba(217, 119, 6, 0.6), inset 0 0 20px rgba(255, 255, 255, 0.2);
             margin-bottom: 24px;
-            position: relative;
         }
         .brand-logo {
             width: 90px;
@@ -102,7 +55,6 @@ async function joinCall(roomName, userName) {
             letter-spacing: 4px;
             margin: 0;
             text-transform: uppercase;
-            font-family: 'Arial Black', Gadget, sans-serif;
             text-shadow: 0 0 20px #fbbf24, 0 0 10px #d97706, 0 2px 4px rgba(0,0,0,0.8);
         }
         .brand-subtitle {
@@ -113,14 +65,14 @@ async function joinCall(roomName, userName) {
             text-shadow: 0 0 15px #d97706, 0 2px 4px rgba(0,0,0,0.9);
             letter-spacing: 1.5px;
         }
-        .control-panel {
+        .control-panel, .setup-card {
             background-color: var(--card-slate);
             border: 1px solid var(--border-subtle);
             padding: 24px;
             border-radius: 16px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-            text-align: center;
         }
+        .control-panel { text-align: center; }
         .info-panel {
             background-color: #0F172A;
             border-left: 5px solid var(--accent-ambient);
@@ -142,7 +94,6 @@ async function joinCall(roomName, userName) {
             padding: 10px 30px;
             border-radius: 12px;
             border: 1px solid var(--border-subtle);
-            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
         }
         .btn-group { display: flex; justify-content: center; gap: 16px; margin-top: 20px; flex-wrap: wrap; }
         button {
@@ -161,13 +112,6 @@ async function joinCall(roomName, userName) {
         #end-btn { background-color: var(--danger-red); color: white; }
         #mute-btn { background-color: #475569; color: white; }
         button:disabled { background-color: #334155; color: #64748B; cursor: not-allowed; }
-        .setup-card {
-            background: var(--card-slate);
-            border: 1px solid var(--border-subtle);
-            padding: 30px;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-        }
         input, select {
             width: 100%;
             padding: 14px;
@@ -180,10 +124,6 @@ async function joinCall(roomName, userName) {
             color: #0F172A;
             font-weight: 600;
         }
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--accent-ambient);
-        }
         .status-badge { display: inline-block; padding: 8px 20px; border-radius: 20px; font-weight: bold; margin-bottom: 15px; font-size: 14px; }
         .status-init { background: #FEF3C7; color: #92400E; }
         .status-connected { background: #D1FAE5; color: #065F46; }
@@ -191,13 +131,12 @@ async function joinCall(roomName, userName) {
     </style>
 </head>
 <body>
-
     <header class="brand-header">
         <img src="https://github.com/SUBANSEAL/JAPISA/blob/main/logo.jpeg?raw=true" alt="JAPISA Logo" class="brand-logo">
         <h1 class="brand-title">JAPISA</h1>
         <p class="brand-subtitle">Pro State-Wise Audio System</p>
     </header>
-    
+
     <div id="setup-card" class="setup-card">
         <input type="text" id="host-name" placeholder="Enter Host Name">
         <input type="text" id="guest-name" placeholder="Enter Guest Name">
@@ -229,16 +168,16 @@ async function joinCall(roomName, userName) {
 
     <div id="calling-area" class="control-panel" style="display:none;">
         <div id="connection-status" class="status-badge status-init">Initializing...</div>
-        
+
         <div class="info-panel">
             <p><strong>Host:</strong> <span id="display-host"></span></p>
             <p><strong>Guest:</strong> <span id="display-guest"></span></p>
             <p><strong>Language:</strong> <span id="display-lang"></span></p>
             <p><strong>Topic:</strong> <span id="display-topic"></span></p>
         </div>
-        
+
         <div class="timer-display" id="timer">00:00</div>
-        
+
         <div class="btn-group">
             <button id="start-btn" onclick="hostStartRecording()">🟢 START RECORDING</button>
             <button id="stop-btn" onclick="hostStopRecording()" disabled>⏸️ STOP RECORDING</button>
@@ -252,22 +191,75 @@ async function joinCall(roomName, userName) {
 
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <script>
-        let localStream;
-        let peer;
-        let currentCall;
-        let dataConn;
+        let localStream = null;
+        let remoteStream = null;
+        let peer = null;
+        let currentCall = null;
+        let dataConn = null;
         let linkHref = "";
-        let mediaRecorder;
-        let timerInterval;
+
+        let timerInterval = null;
         let seconds = 0;
         let isMuted = false;
         let isInitiator = false;
         let remotePeerId = null;
-        
+
         let hostName = "";
         let guestName = "";
         let topicName = "";
         let languageName = "";
+
+        // Web Audio routing for 3 separate tracks: mix, host, guest
+        let audioCtx = null;
+        let mixDest = null;
+        let hostDest = null;
+        let guestDest = null;
+        let localSource = null;
+        let remoteSource = null;
+
+        let recorders = { mix: null, host: null, guest: null };
+        let audioChunks = { mix: [], host: [], guest: [] };
+
+        function sanitizeFilePart(str) {
+            return (str || "file").replace(/[^a-zA-Z0-9_-]/g, "_");
+        }
+
+        function getSupportedMimeType() {
+            const candidates = [
+                "audio/webm;codecs=opus",
+                "audio/webm",
+                "audio/ogg;codecs=opus"
+            ];
+            for (const type of candidates) {
+                if (typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type)) {
+                    return type;
+                }
+            }
+            return "";
+        }
+
+        function ensureAudioMixer() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+                mixDest = audioCtx.createMediaStreamDestination();
+                hostDest = audioCtx.createMediaStreamDestination();
+                guestDest = audioCtx.createMediaStreamDestination();
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume().catch(() => {});
+            }
+            if (localStream && !localSource) {
+                localSource = audioCtx.createMediaStreamSource(localStream);
+                localSource.connect(hostDest);
+                localSource.connect(mixDest);
+            }
+            if (remoteStream && !remoteSource) {
+                remoteSource = audioCtx.createMediaStreamSource(remoteStream);
+                remoteSource.connect(guestDest);
+                remoteSource.connect(mixDest);
+            }
+        }
 
         async function initMedia() {
             try {
@@ -277,6 +269,7 @@ async function joinCall(roomName, userName) {
                 };
                 localStream = await navigator.mediaDevices.getUserMedia(constraints);
                 document.getElementById('local-audio').srcObject = localStream;
+                ensureAudioMixer();
             } catch (err) {
                 alert("Microphone access is required.");
             }
@@ -287,7 +280,7 @@ async function joinCall(roomName, userName) {
             guestName = document.getElementById('guest-name').value.trim();
             topicName = document.getElementById('topic').value.trim();
             languageName = document.getElementById('language').value;
-            
+
             if (!hostName || !guestName || !topicName) {
                 alert('Please fill in Host Name, Guest Name, and Topic.');
                 return;
@@ -297,15 +290,17 @@ async function joinCall(roomName, userName) {
             await initMedia();
             if (!localStream) return;
 
-            peer = new Peer(hostName);
+            const peerId = `${sanitizeFilePart(hostName)}-${Date.now().toString().slice(-5)}`;
+            peer = new Peer(peerId);
+
             peer.on('open', id => {
-                linkHref = window.location.origin + window.location.pathname + 
-                           "?caller=" + encodeURIComponent(id) + 
-                           "&host=" + encodeURIComponent(hostName) +
-                           "&guest=" + encodeURIComponent(guestName) +
-                           "&topic=" + encodeURIComponent(topicName) + 
-                           "&lang=" + encodeURIComponent(languageName);
-                
+                linkHref = window.location.origin + window.location.pathname +
+                    "?caller=" + encodeURIComponent(id) +
+                    "&host=" + encodeURIComponent(hostName) +
+                    "&guest=" + encodeURIComponent(guestName) +
+                    "&topic=" + encodeURIComponent(topicName) +
+                    "&lang=" + encodeURIComponent(languageName);
+
                 updateDisplayInfo();
                 document.getElementById('share-link').value = linkHref;
                 document.getElementById('setup-card').style.display = 'none';
@@ -335,6 +330,16 @@ async function joinCall(roomName, userName) {
             });
         }
 
+        function startTimerOnly() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+                const secs = String(seconds % 60).padStart(2, '0');
+                document.getElementById('timer').innerText = `${mins}:${secs}`;
+            }, 1000);
+        }
+
         function triggerRemoteStartRec() {
             if (!isInitiator) {
                 document.getElementById('start-btn').disabled = true;
@@ -352,9 +357,7 @@ async function joinCall(roomName, userName) {
         }
 
         function triggerRemoteEndCall() {
-            if (!isInitiator) {
-                cleanupSystem();
-            }
+            if (!isInitiator) cleanupSystem();
         }
 
         function updateDisplayInfo() {
@@ -366,11 +369,13 @@ async function joinCall(roomName, userName) {
 
         function setupCallEvents(call) {
             currentCall = call;
-            call.on('stream', remoteStream => {
-                document.getElementById('remote-audio').srcObject = remoteStream;
+            call.on('stream', stream => {
+                remoteStream = stream;
+                document.getElementById('remote-audio').srcObject = stream;
+                ensureAudioMixer();
             });
             updatesStatus("Connected", "status-connected");
-            
+
             if (isInitiator) {
                 document.getElementById('end-btn').disabled = false;
                 document.getElementById('mute-btn').disabled = false;
@@ -390,23 +395,23 @@ async function joinCall(roomName, userName) {
                 document.getElementById('setup-card').style.display = 'none';
                 await initMedia();
                 if (!localStream) return;
-                
+
                 remotePeerId = urlParams.get('caller');
                 hostName = urlParams.get('host') || "Host";
                 guestName = urlParams.get('guest') || "Guest";
                 topicName = urlParams.get('topic') || "General Meeting";
                 languageName = urlParams.get('lang') || "Hindi";
-                
+
                 updateDisplayInfo();
                 document.getElementById('calling-area').style.display = 'block';
                 updatesStatus("Connecting...", "status-init");
-                
+
                 document.getElementById('start-btn').disabled = true;
                 document.getElementById('stop-btn').disabled = true;
                 document.getElementById('end-btn').disabled = true;
 
                 peer = new Peer();
-                peer.on('open', id => {
+                peer.on('open', () => {
                     const call = peer.call(remotePeerId, localStream);
                     setupCallEvents(call);
                     dataConn = peer.connect(remotePeerId);
@@ -429,105 +434,104 @@ async function joinCall(roomName, userName) {
             muteBtn.innerText = isMuted ? "🎙️ UNMUTE" : "🎙️ MUTE";
             muteBtn.style.backgroundColor = isMuted ? "#EF4444" : "#475569";
         }
-let mixedRecorder, hostRecorder, guestRecorder;
-let audioChunks = { mix: [], host: [], guest: [] };
 
-async function startAllRecordings(destinationStream, hostStream, guestStream) {
-  audioChunks = { mix: [], host: [], guest: [] };
+        function createTrackRecorder(key, stream, mimeType) {
+            if (!stream || stream.getAudioTracks().length === 0) return null;
+            const recorder = mimeType
+                ? new MediaRecorder(stream, { mimeType })
+                : new MediaRecorder(stream);
 
-  mixedRecorder = new MediaRecorder(destinationStream);
-  hostRecorder = new MediaRecorder(hostStream);
-  guestRecorder = new MediaRecorder(guestStream);
-
-  [mixedRecorder, hostRecorder, guestRecorder].forEach((recorder, index) => {
-    const key = ['mix', 'host', 'guest'][index];
-    recorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks[key].push(e.data); };
-    recorder.start();
-  });
-}
-
-function stopAllRecordings() {
-    mixedRecorder.stop();
-    hostRecorder.stop();
-    guestRecorder.stop();
-    setTimeout(saveAllRecordings, 1000); // Wait for final data
-}
-
-function saveAllRecordings() {
-    Object.keys(audioChunks).forEach(key => {
-        const chunks = audioChunks[key];
-        if (!chunks || chunks.length === 0) return;
-        const blob = new Blob(chunks, { type: 'audio/wav' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${key}-recording.wav`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-    });
-}
-
-async function hostStartRecording() {
-    try {
-        audioChunks = { mix: [], host: [], guest: [] };
-        mixedRecorder = new MediaRecorder(destination.stream);
-        hostRecorder = new MediaRecorder(localStream);
-        guestRecorder = new MediaRecorder(remoteStream);
-        
-        const recorders = [mixedRecorder, hostRecorder, guestRecorder];
-        const keys = ['mix', 'host', 'guest'];
-        
-        recorders.forEach((recorder, index) => {
-            const key = keys[index];
+            audioChunks[key] = [];
             recorder.ondataavailable = e => {
-                if (e.data.size > 0) audioChunks[key].push(e.data);
+                if (e.data && e.data.size > 0) audioChunks[key].push(e.data);
             };
             recorder.onstop = () => {
                 if (audioChunks[key].length === 0) return;
-                const blob = new Blob(audioChunks[key], { type: 'audio/wav' });
+                const type = recorder.mimeType || "audio/webm";
+                const ext = type.includes("ogg") ? "ogg" : "webm";
+                const blob = new Blob(audioChunks[key], { type });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
+                const dateStr = new Date().toISOString().slice(0, 10);
                 a.href = url;
-                a.download = `JAPISA_${key}_${languageName}_${topicName}_${new Date().toISOString().slice(0,10)}.wav`;
+                a.download = `JAPISA_${key}_${sanitizeFilePart(languageName)}_${sanitizeFilePart(topicName)}_${dateStr}.${ext}`;
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 5000);
             };
-            recorder.start();
-        });
-
-        startTimerOnly();
-        document.getElementById('start-btn').disabled = true;
-        document.getElementById('stop-btn').disabled = false;
-
-        if (dataConn && dataConn.open) {
-            dataConn.send('start-rec');
+            recorder.start(1000);
+            return recorder;
         }
-    } catch (e) {
-        alert('MediaRecorder not supported.');
-        console.error(e);
-    }
-}
-function hostStopRecording() {
-    [mixedRecorder, hostRecorder, guestRecorder].forEach(r => {
-        if (r && r.state !== 'inactive') r.stop();
-    });
-    clearInterval(timerInterval);
-    document.getElementById('start-btn').disabled = false;
-    document.getElementById('stop-btn').disabled = true;
 
-    if (dataConn && dataConn.open) {
-        dataConn.send('stop-rec');
-    }
-}
-        function cleanupSystem() {
-            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-                mediaRecorder.stop();
+        async function hostStartRecording() {
+            try {
+                ensureAudioMixer();
+                const mimeType = getSupportedMimeType();
+
+                const tracks = {
+                    mix: mixDest ? mixDest.stream : null,
+                    host: hostDest ? hostDest.stream : localStream,
+                    guest: guestDest ? guestDest.stream : remoteStream
+                };
+
+                Object.entries(tracks).forEach(([key, stream]) => {
+                    recorders[key] = createTrackRecorder(key, stream, mimeType);
+                });
+
+                if (!recorders.host) {
+                    alert("Host audio stream not ready.");
+                    return;
+                }
+
+                startTimerOnly();
+                document.getElementById('start-btn').disabled = true;
+                document.getElementById('stop-btn').disabled = false;
+
+                if (dataConn && dataConn.open) {
+                    dataConn.send('start-rec');
+                }
+            } catch (e) {
+                alert('Recording failed to start.');
+                console.error(e);
             }
+        }
+
+        function hostStopRecording() {
+            Object.values(recorders).forEach(r => {
+                if (r && r.state !== 'inactive') r.stop();
+            });
             clearInterval(timerInterval);
-            
+            document.getElementById('start-btn').disabled = false;
+            document.getElementById('stop-btn').disabled = true;
+
+            if (dataConn && dataConn.open) {
+                dataConn.send('stop-rec');
+            }
+        }
+
+        function hostEndCall() {
+            hostStopRecording();
+            if (dataConn && dataConn.open) {
+                dataConn.send('end-call');
+            }
+            cleanupSystem();
+        }
+
+        function cleanupSystem() {
+            Object.values(recorders).forEach(r => {
+                if (r && r.state !== 'inactive') r.stop();
+            });
+            clearInterval(timerInterval);
+            seconds = 0;
+
             if (currentCall) currentCall.close();
             if (peer) peer.destroy();
             if (localStream) localStream.getTracks().forEach(track => track.stop());
+            if (audioCtx) {
+                audioCtx.close().catch(() => {});
+                audioCtx = null;
+                localSource = null;
+                remoteSource = null;
+            }
 
             document.getElementById('calling-area').style.display = 'none';
             document.getElementById('link-card').style.display = 'none';
