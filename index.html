@@ -18,8 +18,8 @@ let audioCtx, destination;
     room.localParticipant.tracks.forEach(pub => pub.track.attach());
     room.on('trackSubscribed', track => track.attach());
 audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-const localSource = audioCtx.createMediaStreamSource(localStream);
-const remoteSource = audioCtx.createMediaStreamSource(remoteStream);
+localSource = audioCtx.createMediaStreamSource(localStream);
+remoteSource = audioCtx.createMediaStreamSource(remoteStream);
 destination = audioCtx.createMediaStreamDestination();
 
 localSource.connect(destination);
