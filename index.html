@@ -446,7 +446,7 @@ function saveAllRecordings() {
     });
 }
 
-let mixedRecorder, hostRecorder, guestRecorder;
+async function hostStartRecording() {
     try {
         audioChunks = { mix: [], host: [], guest: [] };
         mixedRecorder = new MediaRecorder(destination.stream);
@@ -486,7 +486,6 @@ let mixedRecorder, hostRecorder, guestRecorder;
         console.error(e);
     }
 }
-
 function hostStopRecording() {
     [mixedRecorder, hostRecorder, guestRecorder].forEach(r => {
         if (r && r.state !== 'inactive') r.stop();
