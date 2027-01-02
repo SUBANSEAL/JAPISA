@@ -509,27 +509,26 @@
         }
 
         function hostEndCall() {
-    hostStopRecording();
+            hostStopRecording();
 
-    if (dataConn && dataConn.open) {
-        dataConn.send('end-call');
-    }
+            if (dataConn && dataConn.open) {
+                dataConn.send('end-call');
+            }
 
-    fetch('https://hook.us2.make.com/lrnga0q4taqk7hpdgkgrfwhoc3ik6eg1', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            event: 'hostEndCall',
-            status: 'ended',
-            host: hostName,
-            guest: guestName,
-            topic: topicName,
-            language: languageName
-        })
-    }).catch(console.error);
+            fetch('https://hook.us2.make.com/lrnga0q4taqk7hpdgkgrfwhoc3ik6eg1', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    event: 'hostEndCall',
+                    status: 'ended',
+                    host: hostName,
+                    guest: guestName,
+                    topic: topicName,
+                    language: languageName
+                })
+            }).catch(console.error);
 
-    cleanupSystem();
-}
+            cleanupSystem();
         }
 
         function cleanupSystem() {
