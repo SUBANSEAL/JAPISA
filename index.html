@@ -5,7 +5,8 @@
     <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.min.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
-async function joinCall(roomName, userName) {
+let audioCtx, destination;
+    async function joinCall(roomName, userName) {
   try {
     const response = await fetch(`https://japisa-wchds8d2.livekit.cloud/get-token?room=${encodeURIComponent(roomName)}&username=${encodeURIComponent(userName)}`);
     const data = await response.json();
@@ -16,10 +17,10 @@ async function joinCall(roomName, userName) {
 
     room.localParticipant.tracks.forEach(pub => pub.track.attach());
     room.on('trackSubscribed', track => track.attach());
-const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 const localSource = audioCtx.createMediaStreamSource(localStream);
 const remoteSource = audioCtx.createMediaStreamSource(remoteStream);
-const destination = audioCtx.createMediaStreamDestination();
+destination = audioCtx.createMediaStreamDestination();
 
 localSource.connect(destination);
 remoteSource.connect(destination);
